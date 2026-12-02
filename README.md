@@ -3,4 +3,4 @@ This repository has supporting data and examples for the PhantomWalk workflow th
 
 ## Environment
 
-Build a software environment using the `environment-dev.yml' file and instructions in flowerMD[https://github.com/cmelab/flowerMD].
+Build a software environment using the `environment.yml' file and instructions in flowerMD[https://github.com/cmelab/flowerMD].
