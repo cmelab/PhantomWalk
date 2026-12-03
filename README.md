@@ -44,4 +44,4 @@ The **dpd_class_workspace** runs a class that directly sets the HOOMD DPD forcef
 
 The **xml_workspace** creates the DPD forcefield from an gmso xml file in flowerMD. This passes the forcefield through gmso parameterization before running the simulation. Use this workspace for production runs.
 
-Data anlysis of these signac workspaces is separate and can be found in these [notebooks](https://github.com/cmelab/PhantomWalk/tree/main/phantomwalk/paper/signac-analysis/).
+Data analysis of these signac workspaces is separate and can be found in these [notebooks](https://github.com/cmelab/PhantomWalk/tree/main/phantomwalk/paper/signac-analysis/).
