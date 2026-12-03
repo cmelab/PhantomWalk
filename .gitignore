@@ -21,3 +21,9 @@ phantomwalk/examples/log.txt
 profile_default/
 ipython_config.py
 
+# signac
+phantomwalk/signac/dpd_class_workspace/workspace/
+phantomwalk/signac/dpd_class_workspace/.signac
+phantomwalk/signac/xml_workspace/workspace/
+phantomwalk/signac/xml_workspace/.signac
+
