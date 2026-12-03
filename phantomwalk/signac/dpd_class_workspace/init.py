@@ -37,7 +37,7 @@ def main():
         job.init()
         job.doc.setdefault("sampled", False)
         job.doc.setdefault("runs", 0)
-        job.doc.setdefault("score", [])
+        job.doc.setdefault("score", {})
         job.doc.setdefault("ref_values", {})
         job.doc.setdefault("forcefield_type", "DPD_class")
 

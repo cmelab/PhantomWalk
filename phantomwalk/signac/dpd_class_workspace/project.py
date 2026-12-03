@@ -82,9 +82,12 @@ def run(job):
         job.doc.forcefield_type = "DPD_class"
 
         for d in job.sp.density:
-            times = []
+            total_times = []
+            mbuild_times = []
+            sim_times = []
             closest = []
             all_succeeded = True
+            print(f"Running job {job.id}, N = {job.sp.num_mols*job.sp.lengths}, d = {d}")
             for s in job.sp.seed:
                 start_time = time.perf_counter()
                 molecules = LJChain(
@@ -95,8 +98,7 @@ def run(job):
                     bond_lengths={"_A-_A": 1.0},
                     identify_connections=False,
                 )
-                print("mbuild time:", time.perf_counter() - start_time)
-                job.doc.mbuild_time = (time.perf_counter() - start_time)
+                mbuild_times.append(time.perf_counter() - start_time)
 
                 system = RandomWalk(
                     molecules=molecules,
@@ -121,6 +123,7 @@ def run(job):
                 )
 
                 try:
+                    sim_start = time.perf_counter()
                     sim = PhantomWalk(
                         initial_state=system.hoomd_snapshot,
                         forcefield=forcefield.hoomd_forces,
@@ -133,18 +136,26 @@ def run(job):
                     )
                     end_time = time.perf_counter()
                     print("Total time:", end_time - start_time)
-                    times.append(end_time - start_time)
+                    total_times.append(end_time - start_time)
+                    sim_times.append(end_time - sim_start)
                     closest.append(sim.particle_separation)
                 except RuntimeError:
                     all_succeeded = False
                     print("This data set failed.")
 
-            if all_succeeded and times:
-                score = [d, np.mean(times), np.std(times),
-                         np.mean(closest), np.std(closest), True]
+            if all_succeeded and total_times:
+                job.doc.score[f'{d}'] = {'mean_total_time': np.mean(total_times),
+                               'std_total_time': np.std(total_times),
+                               'mean_mbuild_time': np.mean(mbuild_times),
+                               'std_mbuild_time': np.std(mbuild_times),
+                               'mean_sim_time': np.mean(sim_times),
+                               'std_sim_time': np.std(sim_times),
+                               'mean_closest_particle': np.mean(closest), 
+                               'std_closest_particle': np.std(closest), 
+                               'all_success': True
+                              }
             else:
-                score = [d, np.nan, np.nan, np.nan, np.nan, False]
-            job.doc.score.append(score)
+                job.doc.score[f'{d}'] = {'all_success':False}
 
         job.doc.runs += 1
         job.doc.sampled = True
