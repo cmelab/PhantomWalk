@@ -13,7 +13,7 @@ cd PhantomWalk
 Set up and activate environment:
 
 ```
-conda env create -f conda-envs/environment.yml
+conda env create -f phantomwalk/conda-envs/environment.yml
 conda activate phantomwalk
 ```
 Set up a environment with signac and signac-flow:
