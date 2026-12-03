@@ -12,6 +12,7 @@
 {% endif %}
 {% if gpus %}
 #SBATCH --gres gpu:{{ gpus }}
+#SBATCH --exclusive
 {% endif %}
 {% if job_output %}
 #SBATCH --output={{ job_output }}
