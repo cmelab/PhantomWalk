@@ -19,7 +19,7 @@ conda activate phantomwalk
 Set up a environment with signac and signac-flow:
 
 ```
-conda env create -f conda-envs/environment-signac.yml
+conda env create -f phantomwalk/conda-envs/environment-signac.yml
 conda activate phantomwalk-signac
 ```
 
