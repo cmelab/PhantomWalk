@@ -17,5 +17,6 @@
 {% endif %}
 {% block tasks %}
 #SBATCH --ntasks={{ np_global }}
+#SBATCH --cpus-per-task={{ operations|map(attribute='directives.ncpu')|sum }}
 {% endblock %}
 {% endblock %}
