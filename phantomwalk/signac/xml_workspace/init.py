@@ -3,10 +3,7 @@
 
 NOTE: Bead_Spring_DPD() is a fixed GMSO XML forcefield with no constructor
 kwargs, so A/gamma/bond_k/bond_r0 are NOT swept as statepoint parameters
-here -- they have no effect on Bead_Spring_DPD(). Fixed reference values are
-recorded once per job in job.doc.requested_dpd_params purely for
-cross-referencing against dpd_project (flowermd.library.DPD), where these
-same values ARE swept and ARE functionally applied.
+here -- they have no effect on Bead_Spring_DPD(). TODO: add an example notebook showing how to change xml parameters.
 """
 
 import signac
