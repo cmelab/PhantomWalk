@@ -7,14 +7,14 @@ class ProjectDPD(FlowProject):
     pass
 
 
-class Borah(DefaultSlurmEnvironment):
+class Borah(DefaultSlurmEnvironment): 
     hostname_pattern = "borah"
     template = "borah.sh"
 
     @classmethod
     def add_args(cls, parser):
         parser.add_argument(
-            "--partition", default="shortgpu-v100",
+            "--partition", default="shortgpu-v100", #change partition here for cpu or gpu, run sinfo to get partition names
             help="Specify the partition to submit to."
         )
 
@@ -26,21 +26,12 @@ class Fry(DefaultSlurmEnvironment):
     @classmethod
     def add_args(cls, parser):
         parser.add_argument(
-            "--partition", default="batch",
+            "--partition", default="batch",  #batch for p100 or "v100"
             help="Specify the partition to submit to."
         )
 
-
-GSD_WRITE_FREQ = 1000
-LOG_WRITE_FREQ = 100
-DPD_STEPS = 500
-FIRE_STEPS = 100
-WRITE_AT_START = False
-NLIST_BUFFER = 0.2
-
-
 @ProjectDPD.post(lambda job: job.doc.sampled)
-@ProjectDPD.operation(
+@ProjectDPD.operation( #change gpu and cpu requests here for HPC
     directives={"ngpu": 1, "ncpu": 16, "executable": "python -u"}, name="run"
 )
 def run(job):
@@ -51,13 +42,6 @@ def run(job):
     ["bond"])). Since the pair force + nlist are already fully built inside
     the DPD object, we do NOT build/pass a separate nlist into
     apply_forcefield here.
-
-    ASSUMPTION TO VERIFY: `system.apply_forcefield` needs to recognize a
-    `BaseHOOMDForcefield` instance and pass its `.hoomd_forces` straight
-    into `system.hoomd_forcefield` without re-deriving r_cut/kT from GMSO.
-    If your actual `apply_forcefield` signature requires r_cut/kT/nlist
-    even for a BaseHOOMDForcefield object, add them back in -- confirm
-    against flowermd/base/system.py.
     """
     import warnings
     warnings.filterwarnings("ignore")
@@ -115,11 +99,8 @@ def run(job):
                     r_cut=job.sp.r_cut,
                     bond_k=job.sp.bond_k,
                     bond_r0=job.sp.bond_r0,
-                    # angle_k / angle_theta0 left as None -- bead-spring
-                    # LJChain has no angles, matching your
-                    # include_angles=False convention elsewhere.
                     nlist=hoomd.md.nlist.Cell,
-                    nlist_buffer=NLIST_BUFFER,
+                    nlist_buffer=job.sp.nlist_buffer,
                 )
 
                 try:
@@ -127,11 +108,11 @@ def run(job):
                     sim = PhantomWalk(
                         initial_state=system.hoomd_snapshot,
                         forcefield=forcefield.hoomd_forces,
-                        gsd_write_freq=GSD_WRITE_FREQ,
-                        log_write_freq=LOG_WRITE_FREQ,
-                        n_steps_dpd=DPD_STEPS,
-                        n_steps_fire=FIRE_STEPS,
-                        write_at_start=WRITE_AT_START,
+                        gsd_write_freq=job.sp.gsd_write_freq,
+                        log_write_freq=job.sp.log_write_freq,
+                        n_steps_dpd=job.sp.dpd_steps,
+                        n_steps_fire=job.sp.fire_steps,
+                        write_at_start=job.sp.write_at_start,
                         seed=s,
                     )
                     end_time = time.perf_counter()
@@ -144,22 +125,22 @@ def run(job):
                     print("This data set failed.")
 
             if all_succeeded and total_times:
-                job.doc.score[f'{d}'] = {'mean_total_time': np.mean(total_times),
-                               'std_total_time': np.std(total_times),
-                               'mean_mbuild_time': np.mean(mbuild_times),
-                               'std_mbuild_time': np.std(mbuild_times),
-                               'mean_sim_time': np.mean(sim_times),
-                               'std_sim_time': np.std(sim_times),
-                               'mean_closest_particle': np.mean(closest), 
-                               'std_closest_particle': np.std(closest), 
-                               'all_success': True
-                              }
+                job.doc.density.append(d)
+                job.doc.mean_total_time.append(np.mean(total_times))
+                job.doc.std_total_time.append(np.std(total_times))
+                job.doc.mean_mbuild_time.append(np.mean(mbuild_times))
+                job.doc.std_mbuild_time.append(np.std(mbuild_times))
+                job.doc.mean_sim_time.append(np.mean(sim_times))
+                job.doc.std_sim_time.append(np.std(sim_times))
+                job.doc.mean_closest_particle.append(np.mean(closest))
+                job.doc.std_closest_particle.append(np.std(closest))
+                job.doc.all_success.append(True)
             else:
-                job.doc.score[f'{d}'] = {'all_success':False}
+                job.doc.all_success.append(False)
 
         job.doc.runs += 1
         job.doc.sampled = True
 
 
 if __name__ == "__main__":
-    ProjectDPD().main()
+    ProjectDPD().main() #for HPC, update ProjectXML(environment=Borah)/Fry).main()
