@@ -136,6 +136,7 @@ def run(job):
                 job.doc.std_closest_particle.append(np.std(closest))
                 job.doc.all_success.append(True)
             else:
+                job.doc.density.append(d)
                 job.doc.all_success.append(False)
 
         job.doc.runs += 1
