@@ -20,5 +20,6 @@
 {% endif %}
 {% block tasks %}
 #SBATCH --ntasks={{ np_global }}
+#SBATCH --cpus-per-task={{ cpus }}
 {% endblock %}
 {% endblock %}
