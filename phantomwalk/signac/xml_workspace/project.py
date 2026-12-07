@@ -53,7 +53,7 @@ def run(job):
         ref_values_dict = {
             "length": 1.0 * u.Unit("nm"),
             "mass": 1.0 * u.Unit("amu"),
-            "energy": 1.0 * u.Unit("kJ / mol"),
+            "energy": 1.0 * u.Unit("kJ / mol"), #needs to match xml units
         }
         job.doc.ref_values = ref_values_dict
         job.doc.forcefield_type = "Bead_Spring_DPD_xml"
