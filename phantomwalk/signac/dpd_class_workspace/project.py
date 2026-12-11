@@ -1,7 +1,7 @@
 """Workflow for the flowermd.library.DPD (BaseHOOMDForcefield) signac project."""
 from flow import FlowProject
 from flow.environment import DefaultSlurmEnvironment
-
+import sys
 
 class ProjectDPD(FlowProject):
     pass
@@ -97,8 +97,8 @@ def run(job):
                     gamma=job.sp.gamma,
                     kT=job.sp.kT,
                     r_cut=job.sp.r_cut,
-                    bond_k=job.sp.bond_k,
-                    bond_r0=job.sp.bond_r0,
+                    beads=["_A"],
+                    bonds={"_A-_A": {"k": job.sp.bond_k, "r0": job.sp.bond_r0}}
                     nlist=hoomd.md.nlist.Cell,
                     nlist_buffer=job.sp.nlist_buffer,
                 )
@@ -120,9 +120,16 @@ def run(job):
                     total_times.append(end_time - start_time)
                     sim_times.append(end_time - sim_start)
                     closest.append(sim.particle_separation)
-                except RuntimeError:
+                except RuntimeError as e:
                     all_succeeded = False
                     print("This data set failed.")
+                    print(
+                        f"This data set failed | job={job.id} | seed={s} | "
+                        f"{type(e).__name__}: {e}",
+                        flush=True,
+                    )
+                    traceback.print_exc(file=sys.stdout)  # full stack trace
+                    sys.stdout.flush()
 
             if all_succeeded and total_times:
                 job.doc.density.append(d)
