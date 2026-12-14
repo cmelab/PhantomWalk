@@ -98,7 +98,7 @@ def run(job):
                     kT=job.sp.kT,
                     r_cut=job.sp.r_cut,
                     beads=["_A"],
-                    bonds={"_A-_A": {"k": job.sp.bond_k, "r0": job.sp.bond_r0}}
+                    bonds={"_A-_A":{"k":job.sp.bond_k, "r0":job.sp.bond_r0}},
                     nlist=hoomd.md.nlist.Cell,
                     nlist_buffer=job.sp.nlist_buffer,
                 )
