@@ -22,6 +22,7 @@ Set up a environment with signac and signac-flow:
 conda env create -f phantomwalk/conda-envs/environment-signac.yml
 conda activate phantomwalk-signac
 ```
+**A note on GPU compatibitlity**
 
 To install a GPU compatible version of HOOMD-blue in your environment, 
 you need to manually set the CUDA version **before creating your environment**.
@@ -31,7 +32,12 @@ To set the CUDA version, run the following command before installing flowermd:
 ```
 export CONDA_OVERRIDE_CUDA="[YOUR_CUDA_VERSION]"
 ```
+**A note on gmso/mbuild speedups **
 
+In order to install the pinned pip version in the yml files, run this command before creating your environment:
+```
+export PIP_FORCE_REINSTALL=1
+```
 ## PhantomWalk Tutorials
 
 Check out this notebook [tutorial](https://github.com/cmelab/PhantomWalk/tree/main/phantomwalk/examples/lj-phantomwalk-demo.ipynb) for how to import this workflow from flowerMD.

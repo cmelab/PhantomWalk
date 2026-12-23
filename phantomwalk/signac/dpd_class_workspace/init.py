@@ -13,22 +13,22 @@ from itertools import product
 
 def get_parameters():
     parameters = OrderedDict()
-    parameters["num_mols"] = [10,100]
-    parameters["lengths"] = [5]
-    parameters["density"] = [(0.85, 1.0, 1.1, 1.125, 1.15, 1.175, 1.2, 1.3, 1.4)]
-    parameters["bond_k"] = [100000,250000]
+    parameters["num_mols"] = [1000]
+    parameters["lengths"] = [500]
+    parameters["density"] = [(0.8, 1.2)]
+    parameters["bond_k"] = [250000]
     parameters["bond_r0"] = [1.0]
     parameters["r_cut"] = [1.01]
-    parameters["A"] = [100000,250000]
-    parameters["gamma"] = [1500,2500]
+    parameters["A"] = [250000]
+    parameters["gamma"] = [1500]
     parameters["kT"] = [1.0]
-    parameters["seed"] = [(15, 35, 60)]
+    parameters["seed"] = [(15, 35, 60, 123, 234)]
     parameters["gsd_write_freq"] = [1000]
-    parameters["log_write_freq"] = [100]
+    parameters["log_write_freq"] = [500]
     parameters["dpd_steps"] = [500]
     parameters["fire_steps"] = [100]
     parameters["write_at_start"] = [False]
-    parameters["nlist_buffer"] = [0.2]
+    parameters["nlist_buffer"] = [0.4]
 
     return list(parameters.keys()), list(product(*parameters.values()))
 

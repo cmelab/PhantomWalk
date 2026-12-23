@@ -33,5 +33,5 @@ dependencies:
  
     - pip: 
       - "flowermd @ git+https://github.com/cmelab/flowerMD.git" # experimental DPD functionality not yet in FlowerMD conda releases 
-      - "gmso @ git+https://github.com/mosdef-hub/gmso.git" 
-      - "mbuild @ git+https://github.com/mosdef-hub/mbuild.git@develop" 
+      - "gmso @ git+https://github.com/mosdef-hub/gmso.git@d248de3" 
+      - "mbuild @ git+https://github.com/mosdef-hub/mbuild.git@46d543a" 
